@@ -15,7 +15,12 @@ neptune-mutator-set = "0.21.0"
 tasm-lib = "9.0.0"
 
 [dev-dependencies]
-anyhow = "1"
+async-trait = "0.1"
+neptune-rpc-api = "0.21.0"
+neptune-wallet = "0.21.0"
+num-traits = "0.2"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+serde_json = "1"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
 [profile.dev]
