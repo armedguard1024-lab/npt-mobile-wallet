@@ -1,0 +1,33 @@
+[package]
+name = "npt-token-standard"
+version = "0.1.0"
+description = "EXPERIMENTAL token and NFT type script for Neptune Cash. Unaudited."
+edition = "2021"
+publish = false
+
+# Not part of the wallet app.
+[workspace]
+
+[dependencies]
+neptune-primitives = "0.21.0"
+neptune-consensus = "0.21.0"
+neptune-mutator-set = "0.21.0"
+tasm-lib = "9.0.0"
+
+[dev-dependencies]
+anyhow = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.build-override]
+opt-level = 3
+
+[profile.dev.package.triton-vm]
+opt-level = 3
+debug-assertions = false
+overflow-checks = false
+
+[profile.dev.package.twenty-first]
+opt-level = 3
