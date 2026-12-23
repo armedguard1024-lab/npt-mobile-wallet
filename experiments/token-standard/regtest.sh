@@ -5,7 +5,9 @@ set -euo pipefail
 
 bin="$(cd "${1:?usage: ./regtest.sh <directory with neptune-core and neptune-cli>}" && pwd)"
 cd "$(dirname "$0")"
-export RUST_MIN_STACK=16777216
+# Unoptimized builds of the node and its CLI need a lot of stack.
+ulimit -s 65536 2>/dev/null || true
+export RUST_MIN_STACK=67108864
 cargo build --example regtest
 example="$(cargo metadata --format-version 1 --no-deps |
     python3 -c 'import json,sys; print(json.load(sys.stdin)["target_directory"])')/debug/examples/regtest"

@@ -23,9 +23,9 @@ use neptune_consensus::transaction::utxo::Utxo;
 use neptune_consensus::transaction::validity::proof_collection::ProofCollection;
 use neptune_consensus::transaction::Transaction;
 use neptune_consensus::transaction::TransactionProof;
+use neptune_consensus::twenty_first::prelude::Mmr;
 use neptune_consensus::type_scripts::known_type_scripts::match_type_script_and_generate_witness;
 use neptune_consensus::type_scripts::native_currency_amount::NativeCurrencyAmount;
-use neptune_consensus::twenty_first::prelude::Mmr;
 use neptune_mutator_set::addition_record::AdditionRecord;
 use neptune_mutator_set::commit;
 use neptune_mutator_set::mutator_set_accumulator::MutatorSetAccumulator;
@@ -248,14 +248,8 @@ impl Node {
 
         let salted_inputs = SaltedUtxos::new(inputs.iter().map(|i| i.utxo.clone()).collect());
         let salted_outputs = SaltedUtxos::new(outputs.iter().map(|o| o.utxo.clone()).collect());
-        let mut type_scripts: Vec<Digest> = vec![];
-        for utxo in salted_inputs.utxos.iter().chain(&salted_outputs.utxos) {
-            for coin in utxo.coins() {
-                if !type_scripts.contains(&coin.type_script_hash) {
-                    type_scripts.push(coin.type_script_hash);
-                }
-            }
-        }
+        let utxos = salted_inputs.utxos.iter().chain(&salted_outputs.utxos);
+        let type_scripts = Utxo::type_script_hashes(utxos);
         let type_scripts_and_witnesses = type_scripts
             .into_iter()
             .map(|hash| {
@@ -282,7 +276,18 @@ impl Node {
             kernel: kernel.clone(),
         };
         if check {
-            let result = witness.validate().await;
+            // `validate` pairs scripts with witnesses in order of appearance in
+            // outputs, then inputs. Proofs use inputs, then outputs.
+            let mut to_validate = witness.clone();
+            let utxos = witness.output_utxos.utxos.iter();
+            let order = Utxo::type_script_hashes(utxos.chain(&witness.input_utxos.utxos));
+            to_validate
+                .type_scripts_and_witnesses
+                .sort_by_key(|script| {
+                    let hash = script.program.hash();
+                    order.iter().position(|h| *h == hash)
+                });
+            let result = to_validate.validate().await;
             result.map_err(|e| format!("rejected by local validation: {e}"))?;
         }
 
@@ -300,7 +305,10 @@ impl Node {
         let request = transaction.clone().try_into().map_err(|_| "conversion")?;
         let response = self.submit_transaction(request).await;
         let response = response.map_err(|e| format!("node refused: {e}"))?;
-        response.success.then_some(()).ok_or("not successful".to_string())
+        response
+            .success
+            .then_some(())
+            .ok_or("not successful".to_string())
     }
 
     fn mine(&self) -> Result<()> {
@@ -387,7 +395,18 @@ fn expect_refusal<T>(what: &str, result: Result<T>) -> Result<()> {
     match result {
         Ok(_) => Err(format!("{what}: was accepted!")),
         Err(reason) => {
-            let reason: String = reason.lines().next().unwrap_or("").chars().take(110).collect();
+            // Name the broken rule if the token script refused it.
+            let rule = TokenScript::NOT_BALANCED.to_string();
+            let reason: String = match reason.contains(&rule) {
+                true => "refused by the token script (does not balance)".to_string(),
+                false => reason
+                    .lines()
+                    .next()
+                    .unwrap_or("")
+                    .chars()
+                    .take(200)
+                    .collect(),
+            };
             println!("OK    {what}: {reason}");
             Ok(())
         }
@@ -407,7 +426,10 @@ async fn main() -> Result<()> {
     if network != "regtest" {
         return Err(format!("refusing to run on network '{network}'"));
     }
-    println!("Connected to a {network} node at block {}", node.tip().await?);
+    println!(
+        "Connected to a {network} node at block {}",
+        node.tip().await?
+    );
 
     // A token with a supply of 1000, minted to Alice.
     let gold = TokenDefinition {
@@ -417,7 +439,9 @@ async fn main() -> Result<()> {
     let premine = premine();
     let rest = change(&premine);
     let mint = |id| vec![Output::npt("alice", rest), Output::token("alice", id, 1000)];
-    let built = node.build(&[premine.clone()], Some(gold), None, mint, true).await?;
+    let built = node
+        .build(&[premine.clone()], Some(gold), None, mint, true)
+        .await?;
     let spent_twice = built.transaction.clone();
     let coins = node.confirm("mint 1000 tokens to Alice", built).await?;
     let (npt, tokens) = (coins[0].clone(), coins[1].clone());
@@ -455,7 +479,9 @@ async fn main() -> Result<()> {
     let rest = change(&npt);
     let send = |id| vec![Output::npt("alice", rest), Output::token("carol", id, 300)];
     let built = node.build(&[npt, bobs], None, Some(id), send, true).await?;
-    let coins = node.confirm("Bob sends his 300 tokens to Carol", built).await?;
+    let coins = node
+        .confirm("Bob sends his 300 tokens to Carol", built)
+        .await?;
     let npt = coins[0].clone();
     assert_eq!((id, 300), coins[1].token());
 
