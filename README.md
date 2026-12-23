@@ -1,6 +1,8 @@
-# NPT Mobile Wallet
+# Neptune Android Wallet
 
-NPT is a privacy-preserving mobile wallet for [Neptune Cash](https://github.com/Neptune-Crypto/neptune-core). It is built with Tauri (Rust + React) and targets Android (iOS support is planned but requires a macOS build host).
+Based on [NPT Mobile Wallet](https://github.com/zeokin/npt-mobile-wallet) by zeokin and contributors. This is a separate, independently maintained app; please report problems with it here, not to the original project.
+
+Neptune Android Wallet is a privacy-preserving mobile wallet for [Neptune Cash](https://github.com/Neptune-Crypto/neptune-core). It is built with Tauri (Rust + React) and targets Android (iOS support is planned but requires a macOS build host).
 
 All private keys are derived and stored locally on the device. Transactions are built and signed locally; only `ProofCollection`-backed transactions ever leave the app. The wallet communicates with a neptune-core "supporter" node via JSON-RPC for chain state; the supporter never learns which addresses belong to the wallet.
 

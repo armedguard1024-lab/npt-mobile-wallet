@@ -115,7 +115,7 @@ jobs:
           APK_DIR="src-tauri/gen/android/app/build/outputs/apk/universal/release"
           BT_DIR="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
           OUT_DIR="release-artifacts"
-          OUT="$OUT_DIR/npt-wallet-$TAG.apk"
+          OUT="$OUT_DIR/neptune-android-wallet-$TAG.apk"
           mkdir -p "$OUT_DIR"
 
           "$BT_DIR/zipalign" -f 4 \
@@ -133,7 +133,7 @@ jobs:
           "$BT_DIR/apksigner" verify --verbose "$OUT"
           (
             cd "$OUT_DIR"
-            sha256sum "npt-wallet-$TAG.apk" > "npt-wallet-$TAG.apk.sha256"
+            sha256sum "neptune-android-wallet-$TAG.apk" > "neptune-android-wallet-$TAG.apk.sha256"
           )
 
       - name: Clean up keystore
@@ -143,7 +143,7 @@ jobs:
       - name: Upload APK artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: npt-wallet-apk-${{ github.ref_name }}
+          name: neptune-android-wallet-apk-${{ github.ref_name }}
           path: |
             release-artifacts/*.apk
             release-artifacts/*.apk.sha256
@@ -244,7 +244,7 @@ jobs:
         run: |
           AAB_IN="src-tauri/gen/android/app/build/outputs/bundle/universalRelease/app-universal-release.aab"
           OUT_DIR="release-artifacts"
-          OUT="$OUT_DIR/npt-wallet-$TAG.aab"
+          OUT="$OUT_DIR/neptune-android-wallet-$TAG.aab"
           mkdir -p "$OUT_DIR"
 
           jarsigner \
@@ -260,7 +260,7 @@ jobs:
           jarsigner -verify -verbose -certs "$OUT"
           (
             cd "$OUT_DIR"
-            sha256sum "npt-wallet-$TAG.aab" > "npt-wallet-$TAG.aab.sha256"
+            sha256sum "neptune-android-wallet-$TAG.aab" > "neptune-android-wallet-$TAG.aab.sha256"
           )
 
       - name: Clean up keystore
@@ -270,7 +270,7 @@ jobs:
       - name: Upload AAB artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: npt-wallet-aab-${{ github.ref_name }}
+          name: neptune-android-wallet-aab-${{ github.ref_name }}
           path: |
             release-artifacts/*.aab
             release-artifacts/*.aab.sha256
@@ -287,14 +287,14 @@ jobs:
       - name: Download signed artifacts
         uses: actions/download-artifact@v4
         with:
-          pattern: npt-wallet-*-${{ github.ref_name }}
+          pattern: neptune-android-wallet-*-${{ github.ref_name }}
           path: release-artifacts
           merge-multiple: true
 
       - name: Create draft GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: Neptune Cash Wallet ${{ github.ref_name }}
+          name: Neptune Android Wallet ${{ github.ref_name }}
           draft: true
           prerelease: false
           generate_release_notes: true
@@ -302,17 +302,18 @@ jobs:
           body: |
             Automated release from GitHub Actions. Built from commit `${{ github.sha }}`.
 
-            This release uses Android package name `com.npt.wallet` and app
-            name `Neptune Cash Wallet`.
+            This release uses Android package name `io.github.armedguard1024lab.neptuneandroidwallet` and app
+            name `Neptune Android Wallet`.
 
             ### Assets
 
-            - `npt-wallet-${{ github.ref_name }}.apk` is for direct Android installation.
-            - `npt-wallet-${{ github.ref_name }}.aab` is for Google Play upload.
+            - `neptune-android-wallet-${{ github.ref_name }}.apk` is for direct Android installation.
+            - `neptune-android-wallet-${{ github.ref_name }}.aab` is for Google Play upload.
             - `.sha256` files allow checksum verification.
 
-            ### Important migration note
+            ### Separate app
 
-            This package name is different from earlier GitHub APK builds that
-            used `com.uni.npt_mobile_wallet`. Android treats this as a new app.
-            Back up the seed phrase before uninstalling an older APK.
+            This is a separate app from zeokin's Neptune Cash Wallet
+            (`com.npt.wallet`), on which it is based. Both can be installed side
+            by side and they do not share wallet data. To use an existing wallet
+            here, import its seed phrase.

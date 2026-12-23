@@ -1,4 +1,4 @@
-package com.npt.wallet
+package io.github.armedguard1024lab.neptuneandroidwallet
 
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge

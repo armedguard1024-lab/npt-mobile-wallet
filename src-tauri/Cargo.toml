@@ -1,7 +1,7 @@
 [package]
 name = "npt-mobile-wallet"
 version = "0.3.3"
-description = "Neptune Cash Wallet"
+description = "Neptune Android Wallet"
 authors = ["you"]
 edition = "2021"
 

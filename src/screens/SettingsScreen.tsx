@@ -41,7 +41,7 @@ import BottomSheet from "../components/ui/BottomSheet";
 import ChangePasswordSheet from "../components/ChangePasswordSheet";
 import LanguageSheet from "../components/LanguageSheet";
 
-const PRIVACY_POLICY_URL = "https://zeokin.github.io/npt-mobile-wallet/privacy-policy/";
+const PRIVACY_POLICY_URL = "https://armedguard1024-lab.github.io/npt-mobile-wallet/privacy-policy/";
 const AUTO_LOCK_MINUTES = [1, 3, 5, 15];
 /// The seed phrase hides itself after this long.
 const SEED_VISIBLE_SECONDS = 60;
@@ -446,7 +446,7 @@ export default function SettingsScreen() {
             <span>{t("settings.lockWallet")}</span>
           </button>
           <p className="text-xs text-center text-[var(--npt-muted)] pt-2">
-            Neptune Cash Wallet{appVersion ? ` v${appVersion}` : ""}
+            Neptune Android Wallet{appVersion ? ` v${appVersion}` : ""}
           </p>
         </div>
       </div>
