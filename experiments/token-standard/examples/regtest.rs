@@ -317,17 +317,23 @@ impl Node {
             .output()
             .map_err(|e| format!("cannot run the CLI: {e}"))?;
         let error = String::from_utf8_lossy(&output.stderr).to_string();
-        output.status.success().then_some(()).ok_or(error)
+        // Mining can outlast the CLI's time limit of 10 seconds. The node
+        // finishes the block anyway, and the caller waits for it.
+        let mining = output.status.success() || error.contains("exceeded its deadline");
+        mining.then_some(()).ok_or(error)
     }
 
     /// Submit, mine until the outputs are in a block, and return them as coins.
     async fn confirm(&self, what: &str, built: Built) -> Result<Vec<Owned>> {
         self.submit(&built.transaction).await?;
+        // Every 10 seconds the node turns a waiting transaction's proofs into
+        // the single proof that a block needs. A new block would outdate them.
+        tokio::time::sleep(Duration::from_secs(13)).await;
         let first = self.tip().await? + 1;
-        for height in first..first + 20 {
+        for height in first..first + 3 {
             tokio::time::sleep(Duration::from_secs(2)).await;
             self.mine()?;
-            for _ in 0..50 {
+            for _ in 0..600 {
                 if self.tip().await? >= height {
                     break;
                 }

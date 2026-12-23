@@ -26,7 +26,7 @@ export HOME="$data" XDG_DATA_HOME="$data"
 "$bin/neptune-core" --network regtest --data-dir "$data/node" \
     --peer-listen-addr 127.0.0.1 --peer-port 29798 --quic-port 29800 --tcp-port 29801 --rpc-port 29799 --max-num-peers 0 \
     --listen-rpc 127.0.0.1:29797 --rpc-modules Node,Chain,Archival,Wallet,Mempool \
-    --unsafe-rpc --tx-proof-upgrading >"$data/node.log" 2>&1 &
+    --unsafe-rpc --tx-proof-upgrading --tx-proving-capability singleproof >"$data/node.log" 2>&1 &
 node=$!
 
 for _ in $(seq 60); do
